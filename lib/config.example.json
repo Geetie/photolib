@@ -1,0 +1,5 @@
+{
+  "_说明": "由 scripts/setup.sh 生成为 lib/config.json（gitignore）。本文件是模板：留空表示按 PATH 里的命令找。",
+  "ytdlp": "yt-dlp",
+  "ffmpeg": "ffmpeg"
+}

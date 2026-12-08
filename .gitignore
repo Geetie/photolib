@@ -1,0 +1,43 @@
+# ============================ 个人数据（绝不进公开仓库）============================
+# 必须写 /data/：不带前导斜杠会匹配任意层级的 data 目录，
+# 把 lib/data/schema.json（标签词表）和 items.seed.json 也挡掉——公开仓库会缺核心资产。
+/data/
+lib/photos/
+lib/downloads/
+lib/data/items.json
+lib/data/items.json.bak-*
+lib/data/cleanup_*.json
+lib/data/archive/
+.migration-backup-*/
+
+# ============================ 凭证 ============================
+.env
+.env.local
+cookies.txt
+*.cookies
+lib/.cache/
+
+# ============================ 模型与基准图（体积大 / 有版权，靠脚本下载）============================
+lib/models/
+# threshold_check 100 张图来自 picsum.photos（Unsplash 图源，许可不允许批量分发图片集）
+# pq_check 216 张是从别人的教学视频截的画面（版权在原作者手里），且源视频已丢失
+# synth_check 是合成集：正样本同样来自 picsum（不能分发），负样本由脚本绘制
+# 图片本身都不进仓库，靠 scripts/make_benchmark.py 重新生成
+lib/threshold_check/
+lib/pq_check/
+lib/synth_check/
+
+# ============================ Python ============================
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# ============================ 系统与临时 ============================
+.DS_Store
+lib/.preview/
+*.log

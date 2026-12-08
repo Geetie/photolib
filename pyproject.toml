@@ -1,0 +1,80 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photolib"
+version = "0.1.0"
+description = "A self-running photography reference library: pull videos, keep only the frames that are real photographs, tag them with a vision LLM, and turn the pile into a learning record."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "BytePhotoLearning contributors" }]
+keywords = ["photography", "learning", "clip", "nima", "vision-llm", "douyin"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Education",
+]
+
+# 核心依赖：采集、检测、存储、画廊服务
+dependencies = [
+    "numpy>=1.26",
+    "Pillow>=10.0",
+    # 必须是 contrib 版：figure.py 用 cv2.objdetect（Haar/HOG），普通 headless 版没有
+    "opencv-contrib-python-headless>=4.9",
+    "imagehash>=4.3",          # photo_detect.dedupe 的感知哈希
+    "yt-dlp>=2025.1.1",
+    "imageio-ffmpeg>=0.5",     # 自带静态 ffmpeg 二进制，免系统安装
+]
+
+[project.optional-dependencies]
+# 审美/摄影判别模型（NIMA + CLIP），CPU 即可跑
+detect = [
+    "torch>=2.2",
+    "torchvision>=0.17",
+    "timm>=1.0",
+    "open_clip_torch>=2.26",
+]
+# LLM 标注器：OpenAI 兼容客户端，本地 Ollama / 云端 API 通用
+llm = [
+    "openai>=1.40",
+]
+# 开发
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+all = [
+    "photolib[detect,llm,dev]",
+]
+
+[project.scripts]
+photolib = "photolib.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Geetie/BytePhotoLearning"
+Issues = "https://github.com/Geetie/BytePhotoLearning/issues"
+
+[tool.setuptools]
+# 源码在 lib/scripts/，但对外是 photolib 包（pip install -e . 后能 import photolib）
+package-dir = { "photolib" = "lib/scripts" }
+
+[tool.setuptools.packages]
+packages = ["photolib", "photolib.collectors"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: 需要模型权重或网络的测试（默认跳过）",
+]

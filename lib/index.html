@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光影拾遗 · 摄影图鉴</title>
+<!--
+  设计规范见仓库根目录的 DESIGN.md（Google design.md 格式，`npx @google/design.md lint` 校验通过）。
+  下面 :root 里的 token 由 `scripts/sync_design_tokens.py` 从 DESIGN.md 生成，
+  **不要手改**——改设计先改 DESIGN.md，再跑一次同步脚本。
+  三条硬规则（违反即返工）：
+    1. 照片墙上一组只给一行文字（解读，最多两行）；标签、数值、来源全在灯箱里。
+    2. 筛选面板默认收起，收起时只显示已选项。
+    3. 强调色 tertiary 只用于「当前选中 / 当前这一个」，同屏不超过三处，绝不用作装饰。
+-->
+<style>
+  :root{
+    color-scheme:dark;
+    /* DESIGN-TOKENS:BEGIN */
+    /* 由 scripts/sync_design_tokens.py 从 DESIGN.md 生成，请勿手改 */
+    /* c */
+    --c-border:#ece8df1f;
+    --c-border-strong:#ece8df42;
+    --c-neutral:#14171c;
+    --c-primary:#ece8df;
+    --c-secondary:#8d9299;
+    --c-surface:#191d23;
+    --c-surface-warm:#1f1b17;
+    --c-tertiary:#e8b98a;
+    /* f */
+    --f-mono:ui-monospace, Menlo, monospace;
+    --f-sans:-apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    --f-serif:Georgia, "Songti SC", "Noto Serif SC", serif;
+    /* t */
+    --t-body:0.9375rem;
+    --t-display:3.25rem;
+    --t-figure:1.875rem;
+    --t-label:0.6875rem;
+    --t-meta:0.75rem;
+    --t-numeral:0.6875rem;
+    --t-plate:1.125rem;
+    --t-plate-no:1.375rem;
+    --t-ui:0.8125rem;
+    /* lh */
+    --lh-body:1.7;
+    --lh-display:1.1;
+    --lh-figure:1;
+    --lh-label:1.45;
+    --lh-meta:1.5;
+    --lh-numeral:1.45;
+    --lh-plate:1.45;
+    --lh-plate-no:1;
+    --lh-ui:1.5;
+    /* ls */
+    --ls-display:0.02em;
+    --ls-label:0.04em;
+    --ls-meta:0.06em;
+    --ls-numeral:0.03em;
+    /* fw */
+    --fw-body:400;
+    --fw-display:400;
+    --fw-figure:400;
+    --fw-label:500;
+    --fw-meta:400;
+    --fw-numeral:400;
+    --fw-plate:400;
+    --fw-plate-no:400;
+    --fw-ui:400;
+    /* s */
+    --s-base:8px;
+    --s-gutter:26px;
+    --s-lg:24px;
+    --s-md:16px;
+    --s-sm:8px;
+    --s-xl:40px;
+    --s-xs:4px;
+    /* r */
+    --r-md:4px;
+    --r-none:0px;
+    --r-sm:2px;
+    /* DESIGN-TOKENS:END */
+
+    /* —— 页面局部：design.md 的 token 表达不了的东西 ——
+       Dimension 只允许 px/em/rem，写不了 vw；组件 token 和 motion 官方导出器也不输出。
+       这些值在 DESIGN.md 的 Layout / Motion / Components 章节里有文字说明。 */
+    --c-lightbox:rgba(10,11,13,.96);
+    --page-x:6vw;
+    --m-state:120ms ease-out;
+    --m-enter:600ms cubic-bezier(.2,.7,.2,1);
+    --m-exit:180ms cubic-bezier(.3,0,1,1);
+  }
+  *{box-sizing:border-box}
+  html{background:var(--c-neutral);scroll-behavior:smooth}
+  body{margin:0;background:var(--c-neutral);color:var(--c-primary);
+    font:var(--t-ui)/var(--lh-ui) var(--f-sans);-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--c-tertiary);color:var(--c-neutral)}
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+  /* —— 序章 —— */
+  .overture{padding:9vh var(--page-x) 6vh;border-bottom:1px solid var(--c-border)}
+  .kicker{font:var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:.42em;
+    color:var(--c-secondary);text-transform:uppercase}
+  .overture h1{margin:.25em 0 .15em;font:400 clamp(2rem,4.6vw,var(--t-display))/var(--lh-display) var(--f-serif);
+    letter-spacing:var(--ls-display);color:var(--c-primary)}
+  .overture h1 .g{color:var(--c-tertiary)}
+  .overture p{max-width:34em;margin:1.2em 0 0;color:var(--c-secondary);
+    font:var(--t-body)/1.9 var(--f-sans)}
+  .overture code{font:var(--t-label) var(--f-mono);color:var(--c-primary);
+    border-bottom:1px solid var(--c-border-strong)}
+  .stats{display:flex;gap:var(--s-xl);margin-top:var(--s-xl);flex-wrap:wrap}
+  .stat b{display:block;font:400 var(--t-figure)/var(--lh-figure) var(--f-serif);color:var(--c-primary);
+    font-variant-numeric:tabular-nums}
+  .stat span{font:var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:.18em;
+    color:var(--c-secondary)}
+
+  /* —— 工具条：吸顶 —— */
+  .bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--c-neutral) 88%,transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--c-border);padding:var(--s-sm) var(--page-x);
+    display:flex;gap:var(--s-md);align-items:center;flex-wrap:wrap}
+  .search{flex:1;min-width:200px;display:flex;align-items:center;gap:var(--s-sm);
+    border-bottom:1px solid var(--c-border);padding:var(--s-xs) 0;transition:border-color var(--m-state)}
+  .search:focus-within{border-color:var(--c-border-strong)}
+  .search svg{flex:none;color:var(--c-secondary)}
+  .search input{flex:1;background:none;border:0;outline:0;color:var(--c-primary);
+    font:var(--t-body)/var(--lh-body) var(--f-serif);padding:var(--s-xs) 0}
+  .search input::placeholder{color:var(--c-secondary);font:var(--t-ui) var(--f-sans)}
+  .count{font:var(--t-meta)/var(--lh-meta) var(--f-sans);letter-spacing:var(--ls-meta);
+    color:var(--c-secondary);white-space:nowrap}
+  /* link：文字按钮。下划线只在悬停/激活时出现 */
+  .link{font:var(--t-meta)/var(--lh-meta) var(--f-sans);letter-spacing:.12em;
+    color:var(--c-secondary);padding:var(--s-xs) 0;border-bottom:1px solid transparent;
+    text-decoration:none;transition:color var(--m-state),border-color var(--m-state)}
+  .link:hover,.link.on{color:var(--c-primary);border-color:var(--c-border-strong)}
+  .link .n{font:var(--t-label) var(--f-mono);color:var(--c-tertiary);margin-left:.4em}
+
+  /* —— 已选筛选：收起时唯一可见的筛选信息 —— */
+  .selbar{display:none;padding:var(--s-sm) var(--page-x) 0;gap:var(--s-xs) var(--s-md);
+    flex-wrap:wrap;align-items:center}
+  .selbar.on{display:flex}
+  .selbar .lbl{font:var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:var(--ls-label);
+    color:var(--c-secondary)}
+
+  /* —— 筛选面板：默认收起 —— */
+  .filters{display:none;padding:var(--s-md) var(--page-x) var(--s-sm);
+    border-bottom:1px solid var(--c-border);flex-direction:column;gap:var(--s-sm)}
+  .filters.on{display:flex}
+  .dimgroup{display:flex;gap:var(--s-md);align-items:flex-start}
+  .dimname{width:64px;flex:none;padding-top:3px;font:var(--t-label)/var(--lh-label) var(--f-sans);
+    letter-spacing:.22em;color:var(--c-secondary);cursor:pointer;user-select:none}
+  .dimname:hover{color:var(--c-primary)}
+  .tags{display:flex;flex-wrap:wrap;gap:var(--s-xs) var(--s-sm)}
+  .dimgroup.collapsed .tags{display:none}
+
+  /* —— chip：默认纯文字，没有边框没有底色；选中才有底色和强调色 —— */
+  .chip{font:var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:var(--ls-label);
+    color:var(--c-secondary);background:transparent;padding:var(--s-xs) var(--s-sm);
+    border-radius:var(--r-sm);transition:color var(--m-state),background-color var(--m-state)}
+  .chip:hover{color:var(--c-primary)}
+  .chip.on{color:var(--c-tertiary);background:var(--c-surface-warm)}
+  .selbar .chip.on::before{content:"×";margin-right:.35em;opacity:.6}
+
+  /* —— 照片墙 —— */
+  main{padding:5vh calc(var(--page-x) - 4px) 12vh;columns:4 300px;column-gap:var(--s-gutter)}
+  @media (max-width:900px){
+    main{columns:2 200px;column-gap:14px}
+    :root{--page-x:5vw}
+  }
+  .group{break-inside:avoid-column;margin:0 0 var(--s-xl)}
+  .grouphead{display:flex;align-items:baseline;gap:var(--s-sm);margin:0 0 var(--s-sm);
+    padding-bottom:var(--s-sm);border-bottom:1px solid var(--c-border)}
+  .grouphead .no{font:400 var(--t-plate-no)/var(--lh-plate-no) var(--f-serif);color:var(--c-tertiary);
+    font-variant-numeric:tabular-nums}
+  .grouphead .ti{flex:1;min-width:0;font:400 var(--t-plate)/var(--lh-plate) var(--f-serif);
+    color:var(--c-primary);overflow-wrap:anywhere}
+  .grouphead .au{font:var(--t-meta)/var(--lh-meta) var(--f-sans);letter-spacing:var(--ls-meta);
+    color:var(--c-secondary);flex:none}
+
+  /* frame：照片框。无圆角、无阴影；悬停只给一条可交互提示线 */
+  .frame{position:relative;background:var(--c-surface);overflow:hidden;cursor:zoom-in;
+    outline:1px solid transparent;transition:outline-color var(--m-state)}
+  .frame:hover{outline-color:var(--c-border-strong)}
+  .frame img{display:block;width:100%;height:auto}
+  .frame.in{animation:rise var(--m-enter) both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .frame.missing{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+    color:var(--c-secondary);font:400 var(--t-body) var(--f-serif);cursor:default;
+    background:repeating-linear-gradient(135deg,transparent 0 18px,var(--c-border) 18px 19px)}
+
+  /* 照片墙上的唯一一行文字：解读，最多两行 */
+  .cap{margin:var(--s-sm) 0 0;font:var(--t-body)/var(--lh-body) var(--f-serif);
+    color:var(--c-primary);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden}
+  .cap.plain{color:var(--c-secondary)}
+
+  .siblings{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));
+    gap:var(--s-xs);margin-top:var(--s-sm)}
+  .siblings .frame{cursor:zoom-in}
+  .note{font:var(--t-body)/1.9 var(--f-serif);color:var(--c-primary);
+    border-left:1px solid var(--c-border-strong);padding:2px 0 2px var(--s-md)}
+
+  .empty{padding:18vh var(--page-x);text-align:center;color:var(--c-secondary);
+    font:400 var(--t-plate)/2 var(--f-serif);columns:1}
+  .empty code{font:var(--t-ui) var(--f-sans);color:var(--c-primary);
+    border-bottom:1px solid var(--c-border-strong)}
+
+  /* —— 灯箱：左图右文 + 底部缩略图条。信息栏内部滚动，不挤占缩略图 —— */
+  .lb{position:fixed;inset:0;z-index:60;background:var(--c-lightbox);display:none;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    grid-template-columns:56px minmax(0,1fr) min(360px,32vw) 56px;
+    grid-template-rows:minmax(0,1fr) auto;cursor:zoom-out;opacity:0;transition:opacity var(--m-exit)}
+  .lb.open{display:grid;opacity:1;transition:opacity var(--m-state)}
+  .lb .stage{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;
+    min-width:0;min-height:0;padding:4vh 1vw;position:relative}
+  .lb .stage img{max-width:100%;max-height:calc(100vh - 8vh - 92px);object-fit:contain;cursor:pointer}
+  .lb .pos{position:absolute;top:1.6vh;right:1vw;font:var(--t-numeral) var(--f-mono);
+    letter-spacing:var(--ls-numeral);color:var(--c-secondary)}
+  .lb .nav{color:var(--c-secondary);font-size:var(--t-plate-no);grid-row:1;align-self:center;
+    justify-self:center;z-index:2;transition:color var(--m-state)}
+  .lb .nav:hover{color:var(--c-primary)}
+  .lb #prev{grid-column:1}
+  .lb #next{grid-column:4}
+  .lb .lbside{grid-column:3;grid-row:1;min-height:0;overflow-y:auto;cursor:default;
+    padding:3.6vh 2.2vw 2vh;border-left:1px solid var(--c-border);
+    display:flex;flex-direction:column;gap:var(--s-sm);scrollbar-width:thin}
+  .lb .lbside:empty{visibility:hidden;border-left-color:transparent}
+  .lb .ititle{font:400 var(--t-plate)/var(--lh-plate) var(--f-serif);color:var(--c-primary);
+    overflow-wrap:anywhere}
+  .lb .imeta{font:var(--t-meta)/var(--lh-meta) var(--f-sans);letter-spacing:var(--ls-meta);
+    color:var(--c-secondary)}
+  .lb .inote{font:var(--t-body)/var(--lh-body) var(--f-serif);color:var(--c-primary);
+    border-left:1px solid var(--c-border-strong);padding:2px 0 2px var(--s-md)}
+  .lb .idims{display:flex;flex-direction:column;gap:var(--s-xs)}
+  /* 完整字段名 + 细竖线隔开值：单字看不懂，字段名必须完整。
+     字段名最长 6 个字（「色彩与调性场」），列宽按它定，不许换行 */
+  .lb .idim{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:var(--s-sm)}
+  .lb .idim .dn{font:var(--fw-label) var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:var(--ls-label);
+    color:var(--c-secondary);white-space:nowrap}
+  .lb .idim .vals{display:flex;flex-wrap:wrap;gap:0 var(--s-sm);min-width:0;
+    padding-left:var(--s-sm);border-left:1px solid var(--c-border)}
+  .lb .idim .vals .chip{padding:0}
+  @media (min-width:1400px){.lb .idim{grid-template-columns:104px minmax(0,1fr)}}
+  .lb .inums{font:var(--t-numeral)/var(--lh-numeral) var(--f-mono);letter-spacing:var(--ls-numeral);
+    color:var(--c-secondary)}
+  .lb .isrc{font:var(--t-label)/var(--lh-label) var(--f-sans);letter-spacing:var(--ls-label);
+    color:var(--c-secondary);text-decoration:none;border-bottom:1px solid var(--c-border);
+    align-self:flex-start;transition:color var(--m-state),border-color var(--m-state)}
+  .lb .isrc:hover{color:var(--c-primary);border-color:var(--c-border-strong)}
+  .lb .cap2{grid-column:1/-1;grid-row:2;align-self:end;z-index:2;pointer-events:none;
+    padding:0 1.4vw 2.7vh;color:var(--c-secondary);font:var(--t-label) var(--f-sans);
+    letter-spacing:var(--ls-label);text-align:right;white-space:nowrap}
+  .lb .thumbs{grid-column:1/-1;grid-row:2;align-self:end;display:flex;gap:var(--s-xs);
+    justify-content:center;padding:1vh min(14vw,300px) 2.5vh;overflow-x:auto;max-height:14vh;
+    cursor:default}
+  .lb .thumbs img{height:8.5vh;max-width:120px;object-fit:cover;cursor:pointer;opacity:.4;
+    outline:1px solid transparent;transition:opacity var(--m-state),outline-color var(--m-state)}
+  .lb .thumbs img:hover{opacity:.8}
+  .lb .thumbs img.cur{opacity:1;outline-color:var(--c-tertiary)}
+  /* 矮屏：收紧一档，整篇解读一次放下 */
+  @media (max-height:820px){
+    .lb .lbside{padding:2.4vh 2.2vw 1.4vh;gap:var(--s-xs)}
+    .lb .inote{font-size:var(--t-ui);line-height:var(--lh-ui)}
+  }
+  @media (max-width:860px){
+    .lb{grid-template-columns:40px minmax(0,1fr) 40px}
+    .lb .stage{grid-column:2}
+    .lb .nav#next{grid-column:3}
+    .lb .lbside{grid-column:1/-1;grid-row:2;max-height:30vh;border-left:0;
+      border-top:1px solid var(--c-border);padding:14px var(--page-x)}
+    .lb .cap2{grid-row:3}
+    .lb .thumbs{grid-row:4}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="overture">
+  <div class="kicker">A photography reference library</div>
+  <h1>光影<span class="g">拾遗</span></h1>
+  <p>从视频与图文里，只留下真正被拍摄下来的照片——人像为先，风景其次。<br><span id="hint"></span></p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="bar">
+  <label class="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="搜标签、标题、作者、解读…">
+  </label>
+  <span class="count" id="count"></span>
+  <button class="link" id="filtersBtn">筛选<span class="n" id="selCount"></span></button>
+  <button class="link on" id="people" title="把有人物的照片排在前面">人像优先</button>
+  <button class="link" id="clear">清空筛选</button>
+  <a class="link" href="manage.html">工作台</a>
+</div>
+<div class="selbar" id="selbar"></div>
+<div class="filters" id="filters"></div>
+<main id="grid"></main>
+
+<div class="lb" id="lb">
+  <button class="nav" id="prev" aria-label="上一张">‹</button>
+  <div class="stage">
+    <img id="lbimg" alt="">
+    <div class="pos" id="lbpos"></div>
+  </div>
+  <button class="nav" id="next" aria-label="下一张">›</button>
+  <aside class="lbside" id="lbinfo"></aside>
+  <div class="cap2" id="lbcap"></div>
+  <div class="thumbs" id="lbthumbs"></div>
+</div>
+
+<script>
+const state = { q: "", sel: {}, peopleFirst: true, filtersOpen: false };
+let ITEMS = [], SCHEMA = null, FLAT = [];
+const $ = (s) => document.querySelector(s);
+
+const allTagsOf = (it) => Object.values(it.tags || {}).flat();
+
+/* 一张图"有多像人像"：主要用于排序，不做筛选门槛。
+   人脸面积 > 3% 或人形 > 20% 视为人像；大小脸/半身/全身分别给分。 */
+function portraitScore(it, src) {
+  const p = (it.people || {})[src];
+  const tags = new Set(allTagsOf(it));
+  let s = 0;
+  if (p) {
+    if (p.face >= 0.03 || p.body >= 0.20) s += 4;
+    else if (p.face >= 0.01 || p.body >= 0.06) s += 2;
+    else s += 1;
+    if (p.head >= 0.30) s += 1;          // 半身/大头：摆姿和表情看得清
+  }
+  if (tags.has("单人")) s += 2;
+  if (tags.has("女性") || tags.has("男性")) s += 1;
+  return s;
+}
+
+function renderStats() {
+  const shown = ITEMS.filter((i) => !i.review); // 待审条目只在管理工作台里出现
+  const photos = shown.filter((i) => i.images && i.images.length).length;
+  const shots = shown.reduce((n, i) => n + (i.images || []).length, 0);
+  const labelled = shown.filter((i) => i.note_why).length;
+  $("#stats").innerHTML = [["作品", photos], ["画面", shots], ["写了随感", labelled]]
+    .map(([k, v]) => `<div class="stat"><b>${String(v).padStart(2, "0")}</b><span>${k}</span></div>`).join("");
+  renderHint();
+}
+
+/* 库还很瘦的时候，在标题下留一句具体的下一步，而不是空着 */
+function renderHint() {
+  const el = $("#hint");
+  if (!el) return;
+  if (ITEMS.length <= 6) {
+    el.innerHTML = "新收的作品运行 <code>./add.sh &lt;链接&gt;</code> 后就会出现在这里；"
+      + "点开一张照片，在 <code>data/items.json</code> 的 <code>note_why</code> 里写下你看到的取景、站位和光。";
+  } else {
+    el.textContent = "停下来看光从哪里来，人怎么站，情绪落在哪里。";
+  }
+}
+
+function renderFilters() {
+  const wrap = $("#filters");
+  wrap.innerHTML = "";
+  for (const [key, dim] of Object.entries(SCHEMA.dimensions)) {
+    const g = document.createElement("div");
+    g.className = "dimgroup";
+    const n = document.createElement("div");
+    n.className = "dimname";
+    n.textContent = dim.label;
+    n.onclick = () => g.classList.toggle("collapsed");
+    const tags = document.createElement("div");
+    tags.className = "tags";
+    for (const t of dim.tags) {
+      const b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = t;
+      b.dataset.dim = key;
+      b.dataset.tag = t;
+      b.onclick = () => toggle(key, t);
+      tags.appendChild(b);
+    }
+    g.append(n, tags);
+    wrap.appendChild(g);
+  }
+  syncChips();
+}
+
+function toggle(dim, tag) {
+  const s = state.sel[dim] || (state.sel[dim] = new Set());
+  s.has(tag) ? s.delete(tag) : s.add(tag);
+  if (!s.size) delete state.sel[dim];
+  syncChips();
+  render();
+}
+
+/* 已选筛选：面板收起时也要看得见、点得掉 */
+function renderSelbar() {
+  const bar = $("#selbar");
+  const picks = [];
+  for (const [dim, set] of Object.entries(state.sel)) for (const t of set) picks.push([dim, t]);
+  bar.replaceChildren();
+  bar.classList.toggle("on", picks.length > 0);
+  $("#selCount").textContent = picks.length ? String(picks.length) : "";
+  $("#filtersBtn").classList.toggle("on", state.filtersOpen);
+  if (!picks.length) return;
+  const lbl = document.createElement("span");
+  lbl.className = "lbl";
+  lbl.textContent = "已选";
+  bar.appendChild(lbl);
+  for (const [dim, t] of picks) {
+    const b = document.createElement("button");
+    b.className = "chip on";
+    b.textContent = t;
+    b.title = SCHEMA.dimensions[dim].label;
+    b.onclick = () => toggle(dim, t);
+    bar.appendChild(b);
+  }
+}
+
+function syncChips() {
+  document.querySelectorAll(".filters .chip").forEach((c) => {
+    const s = state.sel[c.dataset.dim];
+    c.classList.toggle("on", !!(s && s.has(c.dataset.tag)));
+  });
+  renderSelbar();
+}
+
+function matches(item) {
+  if (!item.images || !item.images.length) {
+    // 纯笔记（没有配图）：只有主动搜索时才出现，不混进照片墙
+    return !!state.q && [item.title, item.note_why, ...allTagsOf(item)]
+      .join(" ").toLowerCase().includes(state.q.toLowerCase());
+  }
+  for (const [dim, set] of Object.entries(state.sel)) {
+    const have = new Set((item.tags || {})[dim] || []);
+    if (![...set].some((t) => have.has(t))) return false;
+  }
+  if (state.q) {
+    const hay = [item.title, item.author, item.note_why, ...allTagsOf(item)]
+      .join(" ").toLowerCase();
+    if (!hay.includes(state.q.toLowerCase())) return false;
+  }
+  return true;
+}
+
+/* 一个条目的画面里再按人像优先排一次，人像最多的那张当主角 */
+function orderShots(item) {
+  const idx = item.images.map((src, i) => ({ src, i, s: portraitScore(item, src) }));
+  if (state.peopleFirst) idx.sort((a, b) => b.s - a.s || a.i - b.i);
+  return idx;
+}
+
+/* 每张照片进场时往上浮一点，像相册翻页 */
+let entered = 0;
+function imgEl(src, cls = "") {
+  const f = document.createElement("div");
+  f.className = "frame " + cls;
+  const img = document.createElement("img");
+  img.loading = "lazy";
+  img.alt = "";
+  const k = Math.min(entered++, 18);
+  img.onload = () => { f.style.animationDelay = `${k * 55}ms`; f.classList.add("in"); };
+  img.onerror = () => { f.classList.add("missing"); f.textContent = "这张图片找不到了"; img.remove(); };
+  img.src = src;
+  f.appendChild(img);
+  return f;
+}
+
+/* 灯箱里的标签：点了就当筛选用 */
+function tagChip(dim, tag) {
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = tag;
+  b.title = SCHEMA.dimensions[dim].label;
+  b.onclick = (e) => {
+    e.stopPropagation();
+    toggle(dim, tag);
+    $("#lb").classList.remove("open");
+  };
+  return b;
+}
+
+function render() {
+  const grid = $("#grid");
+  const list = ITEMS.filter((i) => !i.review).filter(matches);
+  FLAT = [];
+  $("#count").textContent = `${list.length} 组 · ${list.reduce((n, i) => n + i.images.length, 0)} 张`;
+  grid.innerHTML = "";
+  entered = 0;
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty">还没有可以看的照片。<br>运行 <code>./add.sh 链接</code> 导入，然后刷新这一页。</div>';
+    return;
+  }
+  let plateNo = 0;
+  for (const item of list) {
+    plateNo++;
+    const g = document.createElement("div");
+    g.className = "group";
+    const head = document.createElement("div");
+    head.className = "grouphead";
+    const no = document.createElement("span");
+    no.className = "no";
+    no.textContent = String(plateNo).padStart(2, "0");
+    /* 组标题用作品名；原帖标题常常是带满 hashtag 的抖音文案，不往标题里放 */
+    const ti = document.createElement("span");
+    ti.className = "ti";
+    const raw = (item.title || "").split("\n")[0].trim();
+    /* 抖音原帖标题动不动几十个字加满 hashtag，只在短且干净时才当标题用 */
+    const clean = raw && raw.length <= 32 && !raw.includes("#");
+    ti.textContent = clean ? raw : "未命名";
+    ti.title = item.title || "";
+    const au = document.createElement("span");
+    au.className = "au";
+    au.textContent = item.author || "";
+    head.append(no, ti, au);
+    g.appendChild(head);
+
+    if (!item.images.length) {
+      const note = document.createElement("div");
+      note.className = "note";
+      note.textContent = item.note_why || "";
+      g.appendChild(note);
+      grid.appendChild(g);
+      continue;
+    }
+    const shots = orderShots(item);
+    const main = shots[0];
+    const frame = imgEl(main.src);
+    frame.onclick = () => openLb(FLAT.indexOf(main.src));
+    FLAT.push(main.src);
+    g.appendChild(frame);
+
+    /* 照片墙上唯一的一行字：解读。没有解读就什么都不写，不拿标签和数字凑数 */
+    if (item.note_why) {
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      cap.textContent = item.note_why;
+      cap.title = item.note_why;
+      g.appendChild(cap);
+    }
+
+    if (shots.length > 1) {
+      const sib = document.createElement("div");
+      sib.className = "siblings";
+      for (const sh of shots.slice(1)) {
+        const f = imgEl(sh.src);
+        f.onclick = () => openLb(FLAT.indexOf(sh.src));
+        FLAT.push(sh.src);
+        sib.appendChild(f);
+      }
+      g.appendChild(sib);
+    }
+    grid.appendChild(g);
+  }
+}
+
+/* 灯箱：点击大图翻下一张，底部缩略图条跳转。
+   左栏看图、右栏看字——长解读只在右栏里滚，永远不挤占大图和底部缩略图。 */
+let lbIndex = 0;
+
+function lbInfo(owner) {
+  const side = $("#lbinfo");
+  side.replaceChildren();
+  if (!owner) return;
+  const t = document.createElement("div");
+  t.className = "ititle";
+  t.textContent = owner.title || "未命名";
+  side.appendChild(t);
+  const meta = document.createElement("div");
+  meta.className = "imeta";
+  meta.textContent = [owner.platform, owner.author].filter(Boolean).join(" · ");
+  side.appendChild(meta);
+
+  const note = document.createElement("div");
+  note.className = "inote";
+  note.textContent = owner.note_why || "这条还没有写解读。";
+  side.appendChild(note);
+
+  const dims = document.createElement("div");
+  dims.className = "idims";
+  for (const [dim, def] of Object.entries(SCHEMA.dimensions)) {
+    const vals = (owner.tags || {})[dim] || [];
+    if (!vals.length) continue;
+    const row = document.createElement("div");
+    row.className = "idim";
+    const n = document.createElement("span");
+    n.className = "dn";
+    n.textContent = def.label;
+    row.appendChild(n);
+    const vs = document.createElement("div");
+    vs.className = "vals";
+    for (const v of vals) vs.appendChild(tagChip(dim, v));
+    row.appendChild(vs);
+    dims.appendChild(row);
+  }
+  if (dims.childElementCount) side.appendChild(dims);
+
+  if (typeof owner.brightness === "number") {
+    const nums = document.createElement("div");
+    nums.className = "inums";
+    nums.textContent = [`亮度 ${owner.brightness}`, `对比 ${owner.contrast}`,
+      `色温 ${owner.warmth > 0 ? "+" : ""}${owner.warmth}`, `饱和 ${owner.saturation}`].join("  ·  ");
+    side.appendChild(nums);
+  }
+  if (owner.width && owner.height) {
+    const size = document.createElement("div");
+    size.className = "inums";
+    const r = owner.width / owner.height;
+    const shape = r < 0.8 ? "竖幅" : r > 1.4 ? "横幅" : r > 1.15 ? "横方" : "方图";
+    size.textContent = `${shape} ${owner.width} × ${owner.height}`
+      + (owner.duration ? `  ·  视频 ${Math.round(owner.duration)}s` : "");
+    side.appendChild(size);
+  }
+  if (owner.source_url) {
+    const a = document.createElement("a");
+    a.className = "isrc";
+    a.href = owner.source_url; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "原帖 ↗";
+    side.appendChild(a);
+  }
+  side.scrollTop = 0;
+}
+
+function openLb(i) {
+  if (i < 0 || i >= FLAT.length) return;
+  lbIndex = i;
+  $("#lbimg").src = FLAT[i];
+  $("#lbpos").textContent = `${i + 1} / ${FLAT.length}`;
+  const owner = ITEMS.find((it) => (it.images || []).includes(FLAT[i]) && !it.review);
+  lbInfo(owner);
+  const cap = $("#lbcap");
+  const shots = owner ? owner.images : [];
+  const k = shots.indexOf(FLAT[i]);
+  /* 只报"这条的第几张"：原帖标题常带满 hashtag，不该出现在这里 */
+  cap.textContent = owner && shots.length > 1 ? `组内第 ${k + 1} / ${shots.length} 张` : "";
+  const th = $("#lbthumbs");
+  th.innerHTML = "";
+  FLAT.forEach((src, k) => {
+    const t = document.createElement("img");
+    t.loading = "lazy";
+    t.src = src;
+    t.className = k === i ? "cur" : "";
+    t.onclick = (e) => { e.stopPropagation(); openLb(k); };
+    th.appendChild(t);
+  });
+  const cur = th.querySelector(".cur");
+  if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+  $("#lb").classList.add("open");
+}
+function step(d) { openLb((lbIndex + d + FLAT.length) % FLAT.length); }
+$("#lbimg").onclick = (e) => { e.stopPropagation(); step(1); };
+$("#lb").onclick = (e) => {
+  if (e.target.closest(".thumbs, .nav, .lbside")) return;
+  $("#lb").classList.remove("open");
+};
+$("#prev").onclick = (e) => { e.stopPropagation(); step(-1); };
+$("#next").onclick = (e) => { e.stopPropagation(); step(1); };
+document.addEventListener("keydown", (e) => {
+  if (!$("#lb").classList.contains("open")) return;
+  if (e.key === "Escape") $("#lb").classList.remove("open");
+  if (e.key === "ArrowLeft") step(-1);
+  if (e.key === "ArrowRight") step(1);
+});
+$("#q").oninput = (e) => { state.q = e.target.value.trim(); render(); };
+$("#filtersBtn").onclick = () => {
+  state.filtersOpen = !state.filtersOpen;
+  $("#filters").classList.toggle("on", state.filtersOpen);
+  renderSelbar();
+};
+$("#people").onclick = (e) => {
+  state.peopleFirst = !state.peopleFirst;
+  e.currentTarget.classList.toggle("on", state.peopleFirst);
+  render();
+};
+$("#clear").onclick = () => {
+  state.q = ""; $("#q").value = "";
+  for (const k of Object.keys(state.sel)) delete state.sel[k];
+  syncChips(); render();
+};
+
+Promise.all([
+  fetch("data/schema.json").then((r) => r.json()),
+  fetch("data/items.json").then((r) => r.json()).catch(() => []),
+]).then(([schema, items]) => {
+  SCHEMA = schema;
+  ITEMS = items;
+  renderStats();
+  renderFilters();
+  render();
+});
+</script>
+</body>
+</html>
